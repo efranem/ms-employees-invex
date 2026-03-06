@@ -1,9 +1,6 @@
-# iM Auhorization Server
+# MS Emplooyes INVEX
 
 ---
-Aplicacion encargada de realizar el proceso de authorizacion de un usuario en DDBB local y solcial login (google)
+Aplicacion de gestion (simulacion) de empleados (CRUD) de la compañia INVEX 
 
 
-
-
- ... in working process ...
