@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+#
+# @author : Efrain Hernandez
+# @version : 1.0#
+# Creacion del CHANGELOG post commit.
+
+commit_develop=$(git log -n 1 origin/develop --pretty=format:"%h")
+echo 'Last commit in develop : ' $commit_develop
+
+touch CHANGELOG
+'' > CHANGELOG
+
+git log $commit_develop..HEAD --pretty=oneline --name-only >> CHANGELOG
+
+git add CHANGELOG
+
+exit 0

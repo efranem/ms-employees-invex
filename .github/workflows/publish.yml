@@ -1,0 +1,43 @@
+name: publish
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  create-docker-image:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout de code
+        uses: actions/checkout@v2
+
+      - name: Login to Github Container Registry
+        uses: docker/login-action@v1
+        with:
+          registry: ghcr.io
+          username: ${{github.actor}}
+          password: ${{secrets.TOKEN_CD}}
+
+      - name: Build Image
+        run: |
+          docker build . --tag ghcr.io/efranem/ms-employees-invex:latest
+          docker push ghcr.io/efranem/ms-employees-invex:latest
+
+  deploy:
+    needs: create-docker-image
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install sshpass
+        run: sudo apt-get install -y sshpass
+
+      - name: SSH into Server
+        run: |
+          sshpass -p "${{secrets.AUTH_PASS}}" ssh -o StrictHostKeyChecking=no ${{secrets.AUTH_SERVER}} << 'EOF'
+          cd /root/invex/
+          docker login ghcr.io -u efranem -p "${{secrets.TOKEN_CD}}"
+          docker pull ghcr.io/efranem/ms-employees-invex:latest
+          docker stop ms-employees-invex && docker rm ms-employees-invex
+          DATABASE_URL=${{secrets.DATABASE_URL}} DATABASE_USER=${{secrets.DATABASE_USER}} DATABASE_URL=${{secrets.DATABASE_PASS}} docker compose up -d ms-employees-invex
+          EOF

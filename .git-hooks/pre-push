@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+#
+# @author : Efrain Hernandez
+# @version : 1.0#
+# Ejecucion de validate antes del push.
+
+mvn validate
+
+status=$?
+
+exit $status

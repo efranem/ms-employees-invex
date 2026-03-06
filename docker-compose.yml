@@ -1,0 +1,42 @@
+services:
+  invex-mysql-db:
+    image: mysql:8.0
+    container_name: mysql-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root_pass
+      MYSQL_DATABASE: invex
+      MYSQL_USER: invex_user_db
+      MYSQL_PASSWORD: secret_pass
+    ports:
+      - "3306:3306"
+    networks:
+      - invex-net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  employee-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: employee-service
+    restart: unless-stopped
+    depends_on:
+      invex-mysql-db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: jdbc:mysql://invex-mysql-db:3306
+      DATABASE_USER: invex_user_db
+      DATABASE_PASS: secret_pass
+      SPRING_PROFILES_ACTIVE: dev
+    ports:
+      - "8081:8081"
+    networks:
+      - invex-net
+
+networks:
+  invex-net:
+    driver: bridge

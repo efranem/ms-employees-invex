@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+#
+# @author : Efrain Hernandez
+# @version : 1.0#
+# Ejecucion de test antes del commit.
+
+mvn test
+
+status=$?
+
+exit $status

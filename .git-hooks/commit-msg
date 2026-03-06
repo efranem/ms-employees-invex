@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+#
+# @author : Efrain Hernandez
+# @version : 1.0#
+# Creacion de regex para validacion del mensaje del commit.
+
+convetional_commit_regex="^(chore|ci|docs|feat|fix|refactor|test)(\([a-z \-]+\))?!?: .+$"
+
+#Se obtiene el mensaje del commit para validarlo
+commit_message=$(cat "$1")
+
+# Checa si el emnsaje es valido con base al regex, si es valido permite el commit
+if [[ "$commit_message" =~ $convetional_commit_regex ]]; then
+  echo ""
+  echo "*****************************************************************************************"
+  echo "✅ El mensaje del commit cumple el estandar de 'Conventional Commits' ..."
+  echo "*****************************************************************************************"
+  echo ""
+  exit 0
+fi
+
+# Si el mensaje no es valido arroja la siguiente infomacion y no permite el commit
+echo ""
+echo "*****************************************************************************************"
+echo "❌ El mensaje del commit NO cummple el estandar de 'Conventional Commits'"
+echo "Ejemplos de mensajes validos son: "
+echo "  feat: funcionalidad nueva en el modulo de compras"
+echo "  fix: se corrige la afectacion reportada del proceso del issue 123"
+echo "Mas detalles del estandar en: https://www.conventionalcommits.org/en/v1.0.0/#summary"
+echo "*****************************************************************************************"
+echo ""
+exit 1
